@@ -8,7 +8,6 @@ can export them to CSV. No account, API key, or network access required.
 import argparse
 import csv
 import json
-import os
 import sys
 from datetime import date, datetime
 from pathlib import Path

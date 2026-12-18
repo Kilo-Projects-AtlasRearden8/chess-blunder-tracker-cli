@@ -1,8 +1,10 @@
 """Tests for the chess blunder tracker, focused on pattern grouping."""
 
 import csv
+import io
 import json
 import os
+import sys
 import tempfile
 
 import blunder_tracker
@@ -99,3 +101,81 @@ def test_export_csv_writes_header_and_rows(tmp_path):
     assert rows[0]["moves"] == "e4 c5"
     assert reader.fieldnames == ["id", "date", "opening", "pattern",
                                  "description", "moves", "result"]
+
+
+def _run(argv, data_file):
+    """Run blunder_tracker.main with argv, capturing stdout and stderr.
+    Returns (code, out) where out combines both streams."""
+    old_stdout = sys.stdout
+    old_stderr = sys.stderr
+    sys.stdout = io.StringIO()
+    sys.stderr = io.StringIO()
+    try:
+        code = blunder_tracker.main(["--data", data_file] + argv)
+        out = sys.stdout.getvalue() + sys.stderr.getvalue()
+    finally:
+        sys.stdout = old_stdout
+        sys.stderr = old_stderr
+    return code, out
+
+
+def test_cli_add_list_patterns_export(tmp_path):
+    data_file = os.path.join(tmp_path, "blunders.json")
+
+    code, out = _run(["add", "--opening", "Sicilian Defense", "--pattern", "blunder",
+                      "--description", "Blundered knight on f3", "--moves",
+                      "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "--result", "loss",
+                      "--date", "2026-12-17"], data_file)
+    assert code == 0
+    assert "Logged entry #1" in out
+
+    code, out = _run(["add", "--opening", "Sicilian Defense", "--pattern",
+                      "missed_tactic", "--description", "Missed fork on d5",
+                      "--date", "2026-12-18"], data_file)
+    assert code == 0
+
+    code, out = _run(["add", "--opening", "Queen's Gambit", "--pattern", "blunder",
+                      "--description", "Hung a pawn on c4", "--date", "2026-12-18"],
+                     data_file)
+    assert code == 0
+
+    # list
+    code, out = _run(["list"], data_file)
+    assert code == 0
+    assert "Queen's Gambit" in out
+    assert "Sicilian Defense" in out
+    assert "blunder" in out
+    assert "missed_tactic" in out
+
+    # patterns
+    code, out = _run(["patterns"], data_file)
+    assert code == 0
+    assert "Sicilian Defense" in out
+    assert "Queen's Gambit" in out
+
+    # export
+    output_file = os.path.join(tmp_path, "out.csv")
+    code, out = _run(["export", "--output", output_file], data_file)
+    assert code == 0
+    assert "Exported 3 entries" in out
+
+    with open(output_file, newline="", encoding="utf-8") as handle:
+        rows = list(csv.DictReader(handle))
+    assert len(rows) == 3
+    assert rows[0]["opening"] == "Queen's Gambit"
+
+
+def test_cli_patterns_empty(tmp_path):
+    data_file = os.path.join(tmp_path, "empty.json")
+    code, out = _run(["patterns"], data_file)
+    assert code == 0
+    assert "No entries found" in out
+
+
+def test_cli_bad_date_fails(tmp_path):
+    data_file = os.path.join(tmp_path, "blunders.json")
+    code, out = _run(["add", "--opening", "Sicilian Defense", "--pattern", "blunder",
+                      "--description", "x", "--date", "not-a-date"], data_file)
+    assert code == 1
+    assert "Error" in out
+

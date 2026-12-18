@@ -1,98 +1,114 @@
 # Chess Blunder Tracker CLI
 
-A local-first command line tool for chess players to log blunders, missed
-tactics, and patterns by opening. Entries are stored in a local JSON file and
-can be exported to CSV. No account, API key, or network access required.
+A friendly, local-first command line tool for chess players who want to stop
+repeating the same mistakes. Log your blunders and missed tactics, group them
+by opening, and export them to CSV — all on your own computer, with no account,
+no API key, and no internet required.
 
-Built by Dylan Asdale for **Asdale Dynamics, LLC** (Indiana). Part of the LLC's
-open-source tools for practical, beginner-friendly software.
+Built by Dylan Asdale for **Asdale Dynamics, LLC** (Indiana). Part of the
+LLC's open-source tools for practical, beginner-friendly software.
+
+## The problem it solves
+
+You lose a game to a blunder in the opening, tell yourself you'll review it
+later, and then forget exactly what went wrong. A week later you play the same
+opening and make the same mistake. This tracker gives you one small place to
+write down each blunder and missed tactic, tag it by opening, and see which
+openings are costing you the most points — so you can study the right things.
 
 ## Usage
 
-Run with Python 3 (no dependencies to install):
+You only need Python 3. There's nothing to install.
 
 ```bash
-# Clone or download this folder, then run:
 python3 blunder_tracker.py --help
 ```
 
-Log a blunder:
+### Log a blunder
 
 ```bash
 python3 blunder_tracker.py add \
   --opening "Sicilian Defense" \
   --pattern blunder \
-  --description "Blundered knight on f3" \
+  --description "Blundered my knight on f3 and lost it for nothing" \
   --moves "e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6" \
   --result loss \
   --date 2026-12-17
 ```
 
-Log a missed tactic:
+### Log a missed tactic
 
 ```bash
 python3 blunder_tracker.py add \
   --opening "Sicilian Defense" \
   --pattern missed_tactic \
-  --description "Missed fork on d5" \
+  --description "Missed a fork on d5 that would have won a piece" \
   --date 2026-12-18
 ```
 
-List all logged entries (newest first):
+### See all your entries (newest first)
 
 ```bash
 python3 blunder_tracker.py list
 ```
 
-Group entries by opening and see your weakest patterns:
+### Group by opening and spot your weakest patterns
 
 ```bash
 python3 blunder_tracker.py patterns
 ```
 
-Export everything to CSV:
+### Export to CSV (for spreadsheets, chess coaches, or your own records)
 
 ```bash
 python3 blunder_tracker.py export --output blunders.csv
 ```
 
-Use a different storage file:
+### Use a different storage file
 
 ```bash
 python3 blunder_tracker.py --data /path/to/my_blunders.json add \
-  --opening "Queen's Gambit" --pattern blunder --description "Hung a pawn"
+  --opening "Queen's Gambit" --pattern blunder --description "Hung a pawn on c4"
 ```
 
 ## Commands
 
-| Command | Purpose |
-|---------|---------|
+| Command | What it does |
+|---------|--------------|
 | `add` | Log a new blunder or missed tactic |
-| `list` | List all entries, newest first |
-| `patterns` | Group entries by opening with counts |
+| `list` | Show every entry, newest first |
+| `patterns` | Group entries by opening with blunder/tactic counts |
 | `export` | Write all entries to a CSV file |
 
 ### `add` options
 
-`--opening` (required), `--pattern` (required: `blunder` or `missed_tactic`),
-`--description` (required), `--moves`, `--result`, `--date` (YYYY-MM-DD,
-defaults to today).
+`--opening` (required) — the opening name, e.g. "Sicilian Defense".
+
+`--pattern` (required) — either `blunder` or `missed_tactic`.
+
+`--description` (required) — what went wrong, in your own words.
+
+`--moves` (optional) — the move sequence (SAN or UCI).
+
+`--result` (optional) — the game result, e.g. "loss" or "draw".
+
+`--date` (optional) — date in `YYYY-MM-DD` format. Defaults to today.
 
 ### `export` options
 
-`--output` (required): path for the generated CSV file.
+`--output` (required) — path for the generated CSV file.
 
 ### `--data` option
 
-Available on every command; defaults to `chess_blunders.json` in the current
-folder.
+Works on every command. Points to your JSON storage file, which defaults to
+`chess_blunders.json` in the current folder.
 
 ## How it works
 
-- Entries are appended to a local JSON file (`chess_blunders.json` by default).
+- Every entry is saved to a local JSON file (`chess_blunders.json` by default).
 - Each entry gets an id, date, opening, pattern type, description, moves, and result.
-- `patterns` groups entries by opening and counts blunders vs. missed tactics,
-  so you can see which openings cost you the most points.
+- `patterns` groups everything by opening and counts blunders versus missed
+  tactics, so your weakest openings show up first.
 - `export` writes all entries to CSV with columns:
   `id, date, opening, pattern, description, moves, result`.
 - Everything stays on your machine. No cloud, no registration, no keys.
@@ -105,8 +121,9 @@ Run the test suite offline with pytest:
 python3 -m pytest
 ```
 
-Tests cover pattern grouping by opening, blunder/missed-tactic counts, JSON
-persistence, bad-date rejection, and CSV export.
+Tests cover grouping entries by opening, counting blunders versus missed
+tactics, saving and loading JSON, rejecting bad dates, exporting to CSV, and
+running the commands end to end through the CLI.
 
 ## License
 
@@ -115,5 +132,5 @@ MIT License. Copyright (c) 2026 Asdale Dynamics, LLC. See LICENSE.
 ## About
 
 Dylan Asdale is a registered nurse turned AI author and founder of Asdale
-Dynamics, LLC. He writes beginner-friendly AI manuals and builds practical
+Dynamics, LLC. He writes beginner-friendly AI manuals and builds practical,
 local-first tools. Learn more at dylanasdale.github.io.
