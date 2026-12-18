@@ -1,6 +1,11 @@
-__pycache__/
-*.py[cod]
-.pytest_cache/
-chess_blunders.json
 *.csv
+*.py[cod]
+*.pyc
 .env
+.env.*
+.pytest_cache/
+.venv/
+__pycache__/
+chess_blunders.json
+dist/*.tmp
+node_modules/
